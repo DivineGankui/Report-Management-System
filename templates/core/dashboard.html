@@ -1,11 +1,235 @@
-{% extends "base.html" %}{% block title %}Dashboard · Datus{% endblock %}{% block content %}
-<header class="topbar"><div><span class="eyebrow">DATUS COMPLEX SCHOOL IB PYP
-</span>
-<h1>Academic Reports Dashboard</h1>
-<p class="muted">Manage student assessment reports and parent communication.</p></div><div class="avatar">{{ request.user.username|first|upper }}</div></header>
-<section class="hero"><span class="eyebrow light">SCHOOL REPORT MANAGEMENT</span><h2>Welcome back, {{ request.user.first_name|default:request.user.username }}.</h2><p>Review class records, verify PDF reports and manage secure report distribution.</p></section>
-<div class="section-head"><div><h2>School overview</h2><p>Summary for the selected academic year.</p></div><form method="get"><select name="year" onchange="this.form.submit()"><option value="">Select academic year</option>{% for y in years %}<option value="{{ y.pk }}" {% if year.pk == y.pk %}selected{% endif %}>{{ y.name }}{% if y.current %} · Current{% endif %}</option>{% endfor %}</select></form></div>
-<div class="stats"><article><span>♙</span><b>{{ students }}</b><small>Enrolled students</small></article><article><span>▧</span><b>{{ reports }}</b><small>Reports uploaded</small></article><article><span>✉</span><b>{{ sent }}</b><small>Emails sent</small></article></div>
-<div class="section-head"><div><h2>Class management</h2><p>Select a class to view its student records and report status.</p></div><span class="pill">{{ rows|length }} classes</span></div>
-<div class="class-grid">{% for row in rows %}<a class="class-card" href="{% url 'class_detail' row.class.pk %}?year={{ year.pk }}"><span class="class-icon">▦</span><h3>{{ row.class.name }}</h3><p>{{ row.students }} students</p><div class="card-foot"><span>{{ row.reports }} reports</span><span>{{ row.sent }} sent</span></div></a>{% empty %}<div class="empty">No classes available for this year. Ask an administrator to configure classes and academic year.</div>{% endfor %}</div>
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Datus IB PYP{% endblock %}
+
+{% block content %}
+
+<!-- PAGE INTRODUCTION -->
+<section class="dashboard-heading">
+    <div>
+        <span class="page-eyebrow">OVERVIEW</span>
+        <h1>Academic Reports Dashboard</h1>
+        <p>Manage student assessment reports and parent communication.</p>
+    </div>
+
+    <div class="dashboard-date">
+        <span class="dashboard-date-indicator"></span>
+        School Management Portal
+    </div>
+</section>
+
+
+<!-- WELCOME BANNER -->
+<section class="welcome-panel">
+
+    <div class="welcome-content">
+        <span class="welcome-label">DATUS INTERNATIONAL SCHOOL</span>
+
+        <h2>
+            Welcome back,
+            {{ request.user.first_name|default:request.user.username }}.
+        </h2>
+
+        <p>
+            Review class records, verify student reports and manage
+            secure report distribution from one place.
+        </p>
+    </div>
+
+    <div class="welcome-decoration" aria-hidden="true">
+        <div class="welcome-decoration-circle"></div>
+        <div class="welcome-decoration-circle second"></div>
+    </div>
+
+</section>
+
+
+<!-- OVERVIEW SECTION -->
+<section class="dashboard-section">
+
+    <div class="section-head dashboard-section-head">
+
+        <div>
+            <span class="section-eyebrow">PERFORMANCE</span>
+            <h2>School overview</h2>
+            <p>Summary for the selected academic year.</p>
+        </div>
+
+        <form method="get" class="year-filter">
+
+            <label for="academic-year">Academic year</label>
+
+            <select
+                name="year"
+                id="academic-year"
+                onchange="this.form.submit()"
+            >
+                <option value="">Select academic year</option>
+
+                {% for y in years %}
+                    <option
+                        value="{{ y.pk }}"
+                        {% if year.pk == y.pk %}selected{% endif %}
+                    >
+                        {{ y.name }}{% if y.current %} · Current{% endif %}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+        </form>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="stats dashboard-stats">
+
+        <article class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon students-icon">♙</div>
+                <span class="stat-label">STUDENTS</span>
+            </div>
+
+            <div class="stat-value">{{ students }}</div>
+
+            <div class="stat-description">
+                Enrolled students
+            </div>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon reports-icon">▤</div>
+                <span class="stat-label">REPORTS</span>
+            </div>
+
+            <div class="stat-value">{{ reports }}</div>
+
+            <div class="stat-description">
+                Reports uploaded
+            </div>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon emails-icon">✉</div>
+                <span class="stat-label">COMMUNICATION</span>
+            </div>
+
+            <div class="stat-value">{{ sent }}</div>
+
+            <div class="stat-description">
+                Emails successfully sent
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- CLASS MANAGEMENT -->
+<section class="dashboard-section class-management-section">
+
+    <div class="section-head dashboard-section-head">
+
+        <div>
+            <span class="section-eyebrow">ACADEMIC STRUCTURE</span>
+            <h2>Class management</h2>
+            <p>Select a class to view student records and report status.</p>
+        </div>
+
+        <div class="class-count">
+            <strong>{{ rows|length }}</strong>
+            <span>Active classes</span>
+        </div>
+
+    </div>
+
+
+    <!-- CLASS CARDS -->
+    <div class="class-grid dashboard-class-grid">
+
+        {% for row in rows %}
+
+            <a
+                class="class-card dashboard-class-card"
+                href="{% url 'class_detail' row.class.pk %}?year={{ year.pk }}"
+            >
+
+                <div class="class-card-top">
+
+                    <div class="class-icon">▦</div>
+
+                    <span class="class-open-indicator">
+                        View class
+                        <span>→</span>
+                    </span>
+
+                </div>
+
+
+                <div class="class-card-info">
+
+                    <h3>{{ row.class.name }}</h3>
+
+                    <p>
+                        {{ row.students }}
+                        student{{ row.students|pluralize }}
+                        enrolled
+                    </p>
+
+                </div>
+
+
+                <div class="class-card-divider"></div>
+
+
+                <div class="card-foot">
+
+                    <div>
+                        <strong>{{ row.reports }}</strong>
+                        <span>Reports</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ row.sent }}</strong>
+                        <span>Emails sent</span>
+                    </div>
+
+                </div>
+
+            </a>
+
+        {% empty %}
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">▦</div>
+
+                <h3>No classes available</h3>
+
+                <p>
+                    There are no classes configured for this academic year.
+                    Contact an administrator to configure the classes.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
 {% endblock %}

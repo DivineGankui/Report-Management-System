@@ -1,5 +1,239 @@
-{% extends "base.html" %}{% block title %}Sign in · Datus Report System{% endblock %}{% block content %}
-<div class="auth-layout"><section class="auth-brand"><div class="school-mark">⌂</div><h1>School Report<br><span>Delivery System</span></h1><p>Secure and efficient student report distribution for modern schools.</p></section>
-<section class="auth-panel"><form method="post" class="auth-form">{% csrf_token %}<h2>Welcome back</h2><p class="muted">Sign in to your account</p>{% if form.errors %}<div class="message error">Invalid username or password.</div>{% endif %}
-<label>Username</label><input name="username" autocomplete="username" placeholder="Enter your username" required autofocus><label>Password</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" onclick="let p=document.getElementById('password');p.type=p.type==='password'?'text':'password'">◉</button></div>
-<button class="primary full">SIGN IN</button><p class="secure-note">Secure authorised access only</p><input type="hidden" name="next" value="{{ next }}"></form></section></div>{% endblock %}
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In | Datus Report System{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+
+    <!-- LEFT BRANDING PANEL -->
+    <section class="auth-brand">
+
+        <div class="auth-brand-content">
+
+            <div class="auth-logos">
+                <img
+                    src="{% static 'images/Datus-logo.png' %}"
+                    alt="Datus International School"
+                    class="auth-school-logo"
+                >
+
+                <div class="auth-logo-divider"></div>
+
+                <img
+                    src="{% static 'images/ib logo.png' %}"
+                    alt="IB Primary Years Programme"
+                    class="auth-ib-logo"
+                >
+            </div>
+
+            <div class="auth-brand-copy">
+
+                <span class="auth-overline">
+                    DATUS INTERNATIONAL SCHOOL
+                </span>
+
+                <h1>
+                    School Report
+                    <span>Delivery System.</span>
+                </h1>
+
+                <p>
+                    A smarter and more secure way to manage student
+                    assessment reports and connect schools with parents.
+                </p>
+
+            </div>
+
+            <div class="auth-feature-list">
+
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">✓</span>
+                    <span>Secure report management</span>
+                </div>
+
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">✓</span>
+                    <span>Organised student records</span>
+                </div>
+
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">✓</span>
+                    <span>Reliable parent communication</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DECORATIVE BACKGROUND -->
+        <div class="auth-decoration auth-decoration-one"></div>
+        <div class="auth-decoration auth-decoration-two"></div>
+        <div class="auth-decoration auth-decoration-three"></div>
+
+        <div class="auth-brand-footer">
+            <span>LEARNING · EXCELLENCE · INNOVATION</span>
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT LOGIN PANEL -->
+    <section class="auth-panel">
+
+        <div class="auth-card">
+
+            <div class="auth-card-heading">
+
+                <span class="auth-card-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </span>
+
+                <span class="auth-card-label">STAFF PORTAL</span>
+
+            </div>
+
+            <h2>Welcome back</h2>
+
+            <p class="auth-subtitle">
+                Sign in to access your school report dashboard.
+            </p>
+
+
+            {% if form.errors %}
+                <div class="auth-error" role="alert">
+                    <span class="auth-error-icon">!</span>
+                    <span>Invalid username or password. Please try again.</span>
+                </div>
+            {% endif %}
+
+
+            <form method="post" class="auth-form">
+
+                {% csrf_token %}
+
+                <div class="auth-field">
+
+                    <label for="username">Username</label>
+
+                    <div class="auth-input-wrap">
+
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.7">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+                        </svg>
+
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            autocomplete="username"
+                            placeholder="Enter your username"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="auth-field">
+
+                    <div class="auth-label-row">
+                        <label for="password">Password</label>
+                        <span>Authorised users only</span>
+                    </div>
+
+                    <div class="auth-input-wrap">
+
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.7">
+                            <rect x="4" y="10" width="16" height="11" rx="2"/>
+                            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+                        </svg>
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="passwordToggle"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+
+                            <svg id="passwordEye" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="1.7">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next|default:'' }}"
+                >
+
+
+                <button type="submit" class="auth-submit">
+
+                    <span>Sign in to dashboard</span>
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14"/>
+                        <path d="m13 6 6 6-6 6"/>
+                    </svg>
+
+                </button>
+
+            </form>
+
+
+            <div class="auth-security-note">
+
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+                </svg>
+
+                <span>Your login session is protected and secure.</span>
+
+            </div>
+
+        </div>
+
+
+        <div class="auth-mobile-brand">
+            DATUS INTERNATIONAL SCHOOL · IB PYP
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
