@@ -1,0 +1,509 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+            Datus IB PYP Report System
+        {% endblock %}
+    </title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+
+    <!-- Apply saved theme before page rendering -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem("datus-theme") || "light";
+                document.documentElement.setAttribute("data-theme", savedTheme);
+            } catch (error) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+{% if request.user.is_authenticated %}
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- School Branding -->
+        <a class="brand" href="{% url 'dashboard' %}">
+
+            <div class="brand-logos">
+
+                <img src="{% static 'images/Datus-logo.png' %}"
+                     alt="Datus International School Logo"
+                     class="school-logo">
+
+                <img src="{% static 'images/ib logo.png' %}"
+                     alt="IB Primary Years Programme Logo"
+                     class="ib-logo">
+
+            </div>
+
+            <div class="brand-text">
+                <b>DATUS IB PYP</b>
+                <small>REPORT SYSTEM</small>
+            </div>
+
+        </a>
+
+        <!-- Navigation -->
+        <nav>
+
+            <a href="{% url 'dashboard' %}">▦ Dashboard</a>
+            <a href="{% url 'import_students' %}">⇧ Excel import</a>
+            <a href="{% url 'student_create' %}">＋ Add student</a>
+            <a href="{% url 'student_enrol' %}">♙ Enrol student</a>
+            <a href="{% url 'upload_reports' %}">▧ Upload PDF reports</a>
+            <a href="{% url 'reports' %}">▤ Report review</a>
+            <a href="{% url 'email_history' %}">✉ Email history</a>
+
+            {% if request.user.is_superuser or request.user.role == 'ADMIN' %}
+
+                <div class="nav-label">ADMINISTRATION</div>
+
+                <a href="{% url 'years' %}">◷ Academic years</a>
+                <a href="{% url 'users' %}">♧ Users & teachers</a>
+                <a href="{% url 'class_create' %}">＋ Add class</a>
+                <a href="/admin/">⚙ Django administration</a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- Sidebar User Information -->
+        <div class="sidebar-foot">
+
+            <div class="user-info">
+
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div>
+                    <strong>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </strong>
+
+                    <small>
+                        {{ request.user.get_role_display|default:"Administrator" }}
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+
+            <div class="header-left">
+
+                <span class="header-title">Datus IB PYP</span>
+
+                <small>School Report Management</small>
+
+            </div>
+
+            <div class="header-actions">
+
+                <!-- Notifications -->
+                <button class="header-icon"
+                        id="notificationButton"
+                        type="button"
+                        title="Notifications"
+                        aria-label="Notifications">
+
+                    <svg viewBox="0 0 24 24"
+                         width="21"
+                         height="21"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21h4"/>
+
+                    </svg>
+
+                    <span class="notification-dot"></span>
+
+                </button>
+
+
+                <!-- Notification Sound -->
+                <button class="header-icon"
+                        id="soundToggle"
+                        type="button"
+                        title="Toggle notification sound"
+                        aria-label="Toggle notification sound">
+
+                    <svg id="soundIcon"
+                         viewBox="0 0 24 24"
+                         width="21"
+                         height="21"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+
+                        <path d="M11 5 6 9H3v6h3l5 4z"/>
+                        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                        <path d="M19 5a10 10 0 0 1 0 14"/>
+
+                    </svg>
+
+                </button>
+
+
+                <!-- Theme Toggle -->
+                <button class="header-icon"
+                        id="themeToggle"
+                        type="button"
+                        title="Switch theme"
+                        aria-label="Switch theme">
+
+                    <svg id="themeIcon"
+                         viewBox="0 0 24 24"
+                         width="21"
+                         height="21"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+
+                        <circle cx="12" cy="12" r="4"/>
+
+                        <path d="M12 2v2m0 16v2
+                                 M4.93 4.93l1.42 1.42
+                                 m11.3 11.3 1.42 1.42
+                                 M2 12h2m16 0h2
+                                 M4.93 19.07l1.42-1.42
+                                 m11.3-11.3 1.42-1.42"/>
+
+                    </svg>
+
+                </button>
+
+
+                <!-- Logged-in User -->
+                <div class="header-user">
+
+                    <span class="profile-avatar">
+                        {{ request.user.username|first|upper }}
+                    </span>
+
+                    <span class="profile-name">
+                        {{ request.user.first_name|default:request.user.username }}
+                    </span>
+
+                </div>
+
+
+                <!-- Sign Out -->
+                <form method="post" action="{% url 'logout' %}" class="header-logout">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-button">
+
+                        <svg viewBox="0 0 24 24"
+                             width="18"
+                             height="18"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+
+                            <path d="M10 17l5-5-5-5"/>
+                            <path d="M15 12H3"/>
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+
+                        </svg>
+
+                        <span>Sign Out</span>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </header>
+
+
+{% else %}
+
+    <!-- AUTHENTICATION PAGES -->
+    <main class="auth-main">
+
+{% endif %}
+
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- PAGE CONTENT -->
+    {% block content %}
+    {% endblock %}
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-content">
+
+            <div class="footer-bottom">
+
+                <span>
+                    &copy; {% now "Y" %} Datus Complex School IB PYP.
+                    All rights reserved.
+                </span>
+
+                <span>
+                    Powered by Datus Digital Systems
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+</main>
+
+
+{% if request.user.is_authenticated %}
+</div>
+{% endif %}
+
+
+<!-- =====================================================
+     JAVASCRIPT FUNCTIONALITY
+===================================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* ==========================================
+       1. DARK / LIGHT THEME
+    ========================================== */
+
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+
+    function updateThemeIcon(theme) {
+
+        if (!themeIcon) return;
+
+        if (theme === "dark") {
+
+            // Moon icon
+            themeIcon.innerHTML = `
+                <path d="M20.9 13A9 9 0 0 1 11 3.1
+                         9 9 0 1 0 20.9 13z"/>
+            `;
+
+        } else {
+
+            // Sun icon
+            themeIcon.innerHTML = `
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2
+                         M4.93 4.93l1.42 1.42
+                         m11.3 11.3 1.42 1.42
+                         M2 12h2m16 0h2
+                         M4.93 19.07l1.42-1.42
+                         m11.3-11.3 1.42-1.42"/>
+            `;
+
+        }
+    }
+
+    let currentTheme =
+        document.documentElement.getAttribute("data-theme") || "light";
+
+    updateThemeIcon(currentTheme);
+
+    themeToggle?.addEventListener("click", function () {
+
+        currentTheme = currentTheme === "light" ? "dark" : "light";
+
+        document.documentElement.setAttribute("data-theme", currentTheme);
+
+        try {
+            localStorage.setItem("datus-theme", currentTheme);
+        } catch (error) {
+            console.warn("Could not save theme preference.");
+        }
+
+        updateThemeIcon(currentTheme);
+
+    });
+
+
+    /* ==========================================
+       2. NOTIFICATION SOUND PREFERENCE
+    ========================================== */
+
+    const soundToggle = document.getElementById("soundToggle");
+    const soundIcon = document.getElementById("soundIcon");
+
+    let soundEnabled = true;
+
+    try {
+        soundEnabled = localStorage.getItem("datus-sound") !== "false";
+    } catch (error) {
+        soundEnabled = true;
+    }
+
+    function updateSoundIcon() {
+
+        if (!soundIcon) return;
+
+        if (soundEnabled) {
+
+            soundIcon.innerHTML = `
+                <path d="M11 5 6 9H3v6h3l5 4z"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path d="M19 5a10 10 0 0 1 0 14"/>
+            `;
+
+        } else {
+
+            soundIcon.innerHTML = `
+                <path d="M11 5 6 9H3v6h3l5 4z"/>
+                <path d="m17 9 5 6m0-6-5 6"/>
+            `;
+
+        }
+
+        soundToggle?.classList.toggle("active", soundEnabled);
+
+        soundToggle?.setAttribute(
+            "aria-label",
+            soundEnabled ? "Turn notification sound off" : "Turn notification sound on"
+        );
+
+        soundToggle?.setAttribute(
+            "title",
+            soundEnabled ? "Notification sound on" : "Notification sound off"
+        );
+
+    }
+
+    updateSoundIcon();
+
+    soundToggle?.addEventListener("click", function () {
+
+        soundEnabled = !soundEnabled;
+
+        try {
+            localStorage.setItem("datus-sound", String(soundEnabled));
+        } catch (error) {
+            console.warn("Could not save sound preference.");
+        }
+
+        updateSoundIcon();
+
+    });
+
+
+    /* ==========================================
+       3. NOTIFICATIONS
+    ========================================== */
+
+    const notificationButton =
+        document.getElementById("notificationButton");
+
+    notificationButton?.addEventListener("click", function () {
+
+        alert("Your notifications will appear here.");
+
+    });
+
+
+    /* ==========================================
+       4. AUTOMATIC MESSAGE DISMISSAL
+    ========================================== */
+
+    const messages = document.querySelectorAll(
+        ".messages .message, .messages .alert"
+    );
+
+    messages.forEach(function (message) {
+
+        setTimeout(function () {
+
+            message.style.transition = "opacity 0.4s ease";
+            message.style.opacity = "0";
+
+            setTimeout(function () {
+                message.remove();
+            }, 400);
+
+        }, 6000);
+
+    });
+
+
+    /* ==========================================
+       5. CONFIRM LOGOUT
+    ========================================== */
+
+    const logoutForms = document.querySelectorAll(".header-logout");
+
+    logoutForms.forEach(function (form) {
+
+        form.addEventListener("submit", function (event) {
+
+            const confirmed = confirm(
+                "Are you sure you want to sign out?"
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

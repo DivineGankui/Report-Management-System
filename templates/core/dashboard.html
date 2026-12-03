@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Dashboard · Datus{% endblock %}{% block content %}
+<header class="topbar"><div><span class="eyebrow">DATUS COMPLEX SCHOOL IB PYP
+</span>
+<h1>Academic Reports Dashboard</h1>
+<p class="muted">Manage student assessment reports and parent communication.</p></div><div class="avatar">{{ request.user.username|first|upper }}</div></header>
+<section class="hero"><span class="eyebrow light">SCHOOL REPORT MANAGEMENT</span><h2>Welcome back, {{ request.user.first_name|default:request.user.username }}.</h2><p>Review class records, verify PDF reports and manage secure report distribution.</p></section>
+<div class="section-head"><div><h2>School overview</h2><p>Summary for the selected academic year.</p></div><form method="get"><select name="year" onchange="this.form.submit()"><option value="">Select academic year</option>{% for y in years %}<option value="{{ y.pk }}" {% if year.pk == y.pk %}selected{% endif %}>{{ y.name }}{% if y.current %} · Current{% endif %}</option>{% endfor %}</select></form></div>
+<div class="stats"><article><span>♙</span><b>{{ students }}</b><small>Enrolled students</small></article><article><span>▧</span><b>{{ reports }}</b><small>Reports uploaded</small></article><article><span>✉</span><b>{{ sent }}</b><small>Emails sent</small></article></div>
+<div class="section-head"><div><h2>Class management</h2><p>Select a class to view its student records and report status.</p></div><span class="pill">{{ rows|length }} classes</span></div>
+<div class="class-grid">{% for row in rows %}<a class="class-card" href="{% url 'class_detail' row.class.pk %}?year={{ year.pk }}"><span class="class-icon">▦</span><h3>{{ row.class.name }}</h3><p>{{ row.students }} students</p><div class="card-foot"><span>{{ row.reports }} reports</span><span>{{ row.sent }} sent</span></div></a>{% empty %}<div class="empty">No classes available for this year. Ask an administrator to configure classes and academic year.</div>{% endfor %}</div>
+{% endblock %}

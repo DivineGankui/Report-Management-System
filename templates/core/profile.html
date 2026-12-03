@@ -1,0 +1,81 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Datus IB PYP{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>My Profile</h1>
+        <p>Manage your account information and security.</p>
+    </div>
+</div>
+
+<div class="card profile-card">
+
+    <div class="profile-heading">
+        <div class="profile-avatar profile-avatar-large">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <div>
+            <h2>
+                {{ request.user.get_full_name|default:request.user.username }}
+            </h2>
+
+            <p>
+                {{ request.user.get_role_display|default:"Administrator" }}
+            </p>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>Account Information</h3>
+
+    <div class="profile-details">
+
+        <div>
+            <label>Username</label>
+            <p>{{ request.user.username }}</p>
+        </div>
+
+        <div>
+            <label>First Name</label>
+            <p>{{ request.user.first_name|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <label>Last Name</label>
+            <p>{{ request.user.last_name|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <label>Email Address</label>
+            <p>{{ request.user.email|default:"Not provided" }}</p>
+        </div>
+
+        <div>
+            <label>Account Role</label>
+            <p>{{ request.user.get_role_display|default:"Administrator" }}</p>
+        </div>
+
+        <div>
+            <label>Date Joined</label>
+            <p>{{ request.user.date_joined|date:"d M Y" }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h3>Account Security</h3>
+
+    <a href="{% url 'password_change' %}" class="btn btn-primary">
+        Change Password
+    </a>
+
+</div>
+
+{% endblock %}
